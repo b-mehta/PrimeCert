@@ -6,6 +6,7 @@ Authors: Bhavik Mehta
 module
 
 public import PrimeCert.Sieve
+public import PrimeCert.ForallB
 public import Mathlib.Data.Nat.Prime.Basic
 public import Mathlib.Order.Monotone.Defs
 
@@ -360,5 +361,21 @@ public theorem IsSieve.prime {n lit t p : ℕ} (h : IsSieve n lit) (h1 : Nat.ble
 public theorem IsSieve.testBit_of_prime {n lit p : ℕ} (h : IsSieve n lit) (hp : p.Prime)
     (hb : p ≤ n) (hc : p.Coprime 6) : lit.testBit (index p) := by
   grind [IsSieve, hp.two_le]
+
+/-- Read the value at one member of a class from a scan starting at position `j` of that class,
+whose successive members sit `d` indices apart. -/
+public theorem apply_index_add_mul_of_forallB {f : ℕ → Bool} {r m d j k len : ℕ}
+    (hr : r.Coprime 6) (hm : 6 ∣ m) (hd : m / 3 = d) (hj : j ≤ k)
+    (hk : k - j < len) (hfold : forallB f (index r + d * j) len d) :
+    f (index (r + m * k)) := by
+  subst hd
+  obtain ⟨c, rfl⟩ := hm
+  obtain ⟨e, rfl⟩ := Nat.exists_eq_add_of_le hj
+  have h3 : 6 * c / 3 = 2 * c := by lia
+  rw [h3] at hfold
+  have := (forallB_iff f _ len _).mp hfold e (by simpa using hk)
+  rw [mul_assoc, index_add_six_mul hr]
+  convert this using 2
+  ring
 
 end PrimeCert.Sieve

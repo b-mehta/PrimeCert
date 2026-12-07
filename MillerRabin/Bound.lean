@@ -33,22 +33,6 @@ when the number at `t` fails `Wieferich`. -/
     wieferichAtK s t ↔ ¬ s.testBit t ∨ ¬ wieferichK (value t) := by
   grind [wieferichAtK]
 
-/-- Read the value at one member of a class from a scan starting at position `j` of that class,
-whose successive members sit `d` indices apart. -/
-public theorem eval_of_offset {f : ℕ → Bool} {r m d j k len : ℕ}
-    (hr : r.Coprime 6) (hm : 6 ∣ m) (hd : m / 3 = d) (hj : j ≤ k)
-    (hk : k - j < len) (hfold : forallB f (index r + d * j) len d) :
-    f (index (r + m * k)) := by
-  subst hd
-  obtain ⟨c, rfl⟩ := hm
-  obtain ⟨e, rfl⟩ := Nat.exists_eq_add_of_le hj
-  have h3 : 6 * c / 3 = 2 * c := by lia
-  rw [h3] at hfold
-  have := (forallB_iff f _ len _).mp hfold e (by simpa using hk)
-  rw [mul_assoc, index_add_six_mul hr]
-  convert this using 2
-  ring
-
 /-- At a prime whose check holds, the Wieferich condition fails. -/
 public theorem not_wieferich_of_check {n s p : ℕ} (hs : IsSieve n s) (hp : p.Prime)
     (hb : p ≤ n) (hc : p.Coprime 6) (h : wieferichAtK s (index p)) :
@@ -62,7 +46,7 @@ public theorem not_wieferich_of_fold_offset {n s p m d j len : ℕ} (hs : IsSiev
     (hj : j ≤ p / m) (hk : p / m - j < len)
     (hfold : forallB (wieferichAtK s) (index (p % m) + d * j) len d) : ¬ Wieferich p := by
   refine not_wieferich_of_check hs hp hb hc ?_
-  have := eval_of_offset (k := p / m) (hc.mod_six hm) hm hd hj hk hfold
+  have := apply_index_add_mul_of_forallB (k := p / m) (hc.mod_six hm) hm hd hj hk hfold
   rwa [Nat.mod_add_div] at this
 
 /-- A prime whose class is covered by a scan fails the Wieferich condition. -/
