@@ -36,11 +36,11 @@ when the number at `t` fails `Wieferich`. -/
 /-- Read the value at one member of a class from a scan starting at position `j` of that class,
 whose successive members sit `d` indices apart. -/
 public theorem eval_of_offset {f : ℕ → Bool} {r m d j k len : ℕ}
-    (hr : r.Coprime 6) (hm : m % 6 = 0) (hd : m / 3 = d) (hj : j ≤ k)
+    (hr : r.Coprime 6) (hm : 6 ∣ m) (hd : m / 3 = d) (hj : j ≤ k)
     (hk : k - j < len) (hfold : forallB f (index r + d * j) len d) :
     f (index (r + m * k)) := by
   subst hd
-  obtain ⟨c, rfl⟩ : ∃ c, m = 6 * c := ⟨m / 6, by lia⟩
+  obtain ⟨c, rfl⟩ := hm
   obtain ⟨e, rfl⟩ := Nat.exists_eq_add_of_le hj
   have h3 : 6 * c / 3 = 2 * c := by lia
   rw [h3] at hfold
@@ -51,7 +51,7 @@ public theorem eval_of_offset {f : ℕ → Bool} {r m d j k len : ℕ}
 
 /-- Read the value at one member of a class off that class's scan. -/
 public theorem eval_of_class {f : ℕ → Bool} {r m k len : ℕ} (hr : r.Coprime 6)
-    (hm : m % 6 = 0) (hk : k < len) (hfold : forallB f (index r) len (m / 3)) :
+    (hm : 6 ∣ m) (hk : k < len) (hfold : forallB f (index r) len (m / 3)) :
     f (index (r + m * k)) :=
   eval_of_offset (j := 0) (len := len) hr hm rfl (Nat.zero_le k) (by lia) (by simpa using hfold)
 
@@ -63,20 +63,20 @@ public theorem not_wieferich_of_check {n s p : ℕ} (hs : IsSieve n s) (hp : p.P
 
 /-- A prime whose class is covered by a scan fails the Wieferich condition. -/
 public theorem not_wieferich_of_fold {n s p m len : ℕ} (hs : IsSieve n s) (hp : p.Prime)
-    (hb : p ≤ n) (hm : m % 6 = 0) (hc : p.Coprime 6) (hk : p / m < len)
+    (hb : p ≤ n) (hm : 6 ∣ m) (hc : p.Coprime 6) (hk : p / m < len)
     (hfold : forallB (wieferichAtK s) (index (p % m)) len (m / 3)) : ¬ Wieferich p := by
   refine not_wieferich_of_check hs hp hb hc ?_
-  have := eval_of_class (k := p / m) (hc.mod_six (Nat.dvd_of_mod_eq_zero hm)) hm hk hfold
+  have := eval_of_class (k := p / m) (hc.mod_six hm) hm hk hfold
   rwa [Nat.mod_add_div] at this
 
 /-- A prime covered by a scan that starts at position `j` of its class fails the Wieferich
 condition. -/
 public theorem not_wieferich_of_fold_offset {n s p m d j len : ℕ} (hs : IsSieve n s)
-    (hp : p.Prime) (hb : p ≤ n) (hm : m % 6 = 0) (hc : p.Coprime 6) (hd : m / 3 = d)
+    (hp : p.Prime) (hb : p ≤ n) (hm : 6 ∣ m) (hc : p.Coprime 6) (hd : m / 3 = d)
     (hj : j ≤ p / m) (hk : p / m - j < len)
     (hfold : forallB (wieferichAtK s) (index (p % m) + d * j) len d) : ¬ Wieferich p := by
   refine not_wieferich_of_check hs hp hb hc ?_
-  have := eval_of_offset (k := p / m) (hc.mod_six (Nat.dvd_of_mod_eq_zero hm)) hm hd hj hk hfold
+  have := eval_of_offset (k := p / m) (hc.mod_six hm) hm hd hj hk hfold
   rwa [Nat.mod_add_div] at this
 
 end MillerRabin
