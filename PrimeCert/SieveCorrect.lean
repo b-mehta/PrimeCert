@@ -83,8 +83,7 @@ theorem value_add_two_mul {k m : ℕ} : value (k + 2 * m) = value k + 6 * m := b
 /-- Adding `6*m` to a number coprime to 6 adds `2*m` to its index. -/
 public theorem index_add_six_mul {r m : ℕ} (hr : r.Coprime 6) :
     index (r + 6 * m) = index r + 2 * m := by
-  have : value (index r + 2 * m) = r + 6 * m := by rw [value_add_two_mul, value_index hr]
-  grind
+  grind [index]
 
 /-- The number at an index rises with the index. -/
 public theorem value_strictMono : StrictMono value := by grind [value, StrictMono]
@@ -360,6 +359,6 @@ public theorem IsSieve.prime {n lit t p : ℕ} (h : IsSieve n lit) (h1 : Nat.ble
 /-- A prime within the range of a sieve sets its own bit. -/
 public theorem IsSieve.testBit_of_prime {n lit p : ℕ} (h : IsSieve n lit) (hp : p.Prime)
     (hb : p ≤ n) (hc : p.Coprime 6) : lit.testBit (index p) := by
-  grind [IsSieve, index, value_index, hp.two_le]
+  grind [IsSieve, hp.two_le]
 
 end PrimeCert.Sieve
