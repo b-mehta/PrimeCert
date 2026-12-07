@@ -23,15 +23,17 @@ namespace PrimeCert
 
 open Sieve (IsSieve value index value_index)
 
+variable {qs w lit st i j cnt M : ℕ}
+
 /-- A comparison of naturals scrutinised by `Bool.rec`, in `if` form. -/
-public theorem bool_rec_beq_eq {α : Sort*} (a b : ℕ) (x y : α) :
+public theorem bool_rec_beq_eq {α : Sort*} {a b : ℕ} {x y : α} :
     (a.beq b).rec x y = if a = b then y else x := by
   cases h : a.beq b
   · rw [if_neg (Nat.ne_of_beq_eq_false h)]
   · rw [if_pos (Nat.eq_of_beq_eq_true h)]
 
 /-- An order test of naturals scrutinised by `Bool.rec`, in `if` form. -/
-public theorem bool_rec_ble_eq {α : Sort*} (a b : ℕ) (x y : α) :
+public theorem bool_rec_ble_eq {α : Sort*} {a b : ℕ} {x y : α} :
     (a.ble b).rec x y = if a ≤ b then y else x := by
   cases h : a.ble b
   · refine (if_neg fun hle ↦ ?_).symm
@@ -40,7 +42,7 @@ public theorem bool_rec_ble_eq {α : Sort*} (a b : ℕ) (x y : α) :
   · rw [if_pos (Nat.le_of_ble_eq_true h)]
 
 /-- One test in arithmetic form: the state becomes twice the sieve index plus the flag. -/
-theorem bitCheckStepK_eq (qs w lit st i : ℕ) :
+lemma bitCheckStepK_eq :
     bitCheckStepK qs w lit st i
       = index (entryK qs w i) * 2 +
         (st % 2) * (if (entryK qs w i) % 6 % 4 = 1 then 1 else 0) *
@@ -54,12 +56,11 @@ theorem bitCheckStepK_eq (qs w lit st i : ℕ) :
 
 /-- The flag a step carries is a product of four tests, each `0` or `1`, so an odd state means
 every test passed. -/
-theorem tests_of_flag {a b c d e : ℕ} (ha : a ≤ 1) (hb : b ≤ 1) (hc : c ≤ 1) (hd : d ≤ 1)
+lemma tests_of_flag {a b c d e : ℕ} (ha : a ≤ 1) (hb : b ≤ 1) (hc : c ≤ 1) (hd : d ≤ 1)
     (h : (e * 2 + a * b * c * d) % 2 = 1) : a = 1 ∧ b = 1 ∧ c = 1 ∧ d = 1 := by grind
 
 /-- Every entry passed its tests, and the sieve indices strictly increase. -/
-public theorem bitCheckLoopK_spec {qs w lit : ℕ} (fuel : ℕ)
-    (h : bitCheckLoopK qs w lit 1 0 fuel % 2 = 1) :
+public theorem bitCheckLoopK_spec (fuel : ℕ) (h : bitCheckLoopK qs w lit 1 0 fuel % 2 = 1) :
     (∀ i < fuel, entryK qs w i % 6 % 4 = 1 ∧ 0 < index (entryK qs w i) ∧
         (lit >>> index (entryK qs w i)) % 2 = 1) ∧
       (∀ i j, i < j → j < fuel → index (entryK qs w i) < index (entryK qs w j)) ∧
@@ -102,16 +103,16 @@ public theorem testBit_iff_shiftRight_mod_two {v t : ℕ} : v.testBit t ↔ (v >
   simp
 
 /-- An entry that passed its tests is the number at its sieve index. -/
-public theorem value_index_entryK {qs w lit cnt : ℕ} (h : bitCheckLoopK qs w lit 1 0 cnt % 2 = 1)
-    {i : ℕ} (hi : i < cnt) : value (index (entryK qs w i)) = entryK qs w i := by
+public theorem value_index_entryK (h : bitCheckLoopK qs w lit 1 0 cnt % 2 = 1) (hi : i < cnt) :
+    value (index (entryK qs w i)) = entryK qs w i := by
   obtain ⟨htests, -, -⟩ := bitCheckLoopK_spec cnt h
   obtain ⟨hmod, -, -⟩ := htests i hi
   exact value_index (by lia)
 
 /-- An entry that passed its tests and sits inside the sieve's range is a prime. -/
-public theorem entryK_prime {qs w lit M cnt : ℕ} (hsieve : IsSieve M lit)
-    (h : bitCheckLoopK qs w lit 1 0 cnt % 2 = 1)
-    {i : ℕ} (hi : i < cnt) (hbound : entryK qs w i ≤ M) : (entryK qs w i).Prime := by
+public theorem entryK_prime (hsieve : IsSieve M lit)
+    (h : bitCheckLoopK qs w lit 1 0 cnt % 2 = 1) (hi : i < cnt) (hbound : entryK qs w i ≤ M) :
+    (entryK qs w i).Prime := by
   obtain ⟨htests, -, -⟩ := bitCheckLoopK_spec cnt h
   obtain ⟨-, hpos, hset⟩ := htests i hi
   have hvalue := value_index_entryK h hi
@@ -128,8 +129,8 @@ public theorem eq_of_mono {f : ℕ → ℕ} {n : ℕ} (hmono : ∀ i j, i < j �
   · exact absurd hab.symm (Nat.ne_of_lt (hmono b a h ha))
 
 /-- The entries that passed are distinct: their sieve indices rise. -/
-public theorem entryK_injOn {qs w lit cnt : ℕ} (h : bitCheckLoopK qs w lit 1 0 cnt % 2 = 1)
-    {i j : ℕ} (hi : i < cnt) (hj : j < cnt) (heq : entryK qs w i = entryK qs w j) : i = j := by
+public theorem entryK_injOn (h : bitCheckLoopK qs w lit 1 0 cnt % 2 = 1) (hi : i < cnt)
+    (hj : j < cnt) (heq : entryK qs w i = entryK qs w j) : i = j := by
   obtain ⟨-, hmono, -⟩ := bitCheckLoopK_spec cnt h
   exact eq_of_mono hmono hi hj (congrArg index heq)
 
