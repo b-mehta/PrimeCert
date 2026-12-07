@@ -59,9 +59,7 @@ public theorem eval_of_class {f : ℕ → Bool} {r m k len : ℕ} (hr : r.Coprim
 public theorem not_wieferich_of_check {n s p : ℕ} (hs : IsSieve n s) (hp : p.Prime)
     (hb : p ≤ n) (hc : p.Coprime 6) (h : wieferichAtK s (index p)) :
     ¬ Wieferich p := by
-  have hbit := hs.testBit_of_prime hp hb hc
-  have hnum : value (index p) = p := value_index hc
-  grind [wieferichK_eq_false_iff, hp.ne_one]
+  grind [wieferichK_eq_false_iff, hp.ne_one, value_index, hs.testBit_of_prime hp hb hc]
 
 /-- A prime whose class is covered by a scan fails the Wieferich condition. -/
 public theorem not_wieferich_of_fold {n s p m len : ℕ} (hs : IsSieve n s) (hp : p.Prime)
