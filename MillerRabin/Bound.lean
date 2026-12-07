@@ -49,25 +49,11 @@ public theorem eval_of_offset {f : ℕ → Bool} {r m d j k len : ℕ}
   convert this using 2
   ring
 
-/-- Read the value at one member of a class off that class's scan. -/
-public theorem eval_of_class {f : ℕ → Bool} {r m k len : ℕ} (hr : r.Coprime 6)
-    (hm : 6 ∣ m) (hk : k < len) (hfold : forallB f (index r) len (m / 3)) :
-    f (index (r + m * k)) :=
-  eval_of_offset (j := 0) (len := len) hr hm rfl (Nat.zero_le k) (by lia) (by simpa using hfold)
-
 /-- At a prime whose check holds, the Wieferich condition fails. -/
 public theorem not_wieferich_of_check {n s p : ℕ} (hs : IsSieve n s) (hp : p.Prime)
     (hb : p ≤ n) (hc : p.Coprime 6) (h : wieferichAtK s (index p)) :
     ¬ Wieferich p := by
   grind [wieferichK_eq_false_iff, hp.ne_one, value_index, hs.testBit_of_prime hp hb hc]
-
-/-- A prime whose class is covered by a scan fails the Wieferich condition. -/
-public theorem not_wieferich_of_fold {n s p m len : ℕ} (hs : IsSieve n s) (hp : p.Prime)
-    (hb : p ≤ n) (hm : 6 ∣ m) (hc : p.Coprime 6) (hk : p / m < len)
-    (hfold : forallB (wieferichAtK s) (index (p % m)) len (m / 3)) : ¬ Wieferich p := by
-  refine not_wieferich_of_check hs hp hb hc ?_
-  have := eval_of_class (k := p / m) (hc.mod_six hm) hm hk hfold
-  rwa [Nat.mod_add_div] at this
 
 /-- A prime covered by a scan that starts at position `j` of its class fails the Wieferich
 condition. -/
@@ -78,5 +64,12 @@ public theorem not_wieferich_of_fold_offset {n s p m d j len : ℕ} (hs : IsSiev
   refine not_wieferich_of_check hs hp hb hc ?_
   have := eval_of_offset (k := p / m) (hc.mod_six hm) hm hd hj hk hfold
   rwa [Nat.mod_add_div] at this
+
+/-- A prime whose class is covered by a scan fails the Wieferich condition. -/
+public theorem not_wieferich_of_fold {n s p m len : ℕ} (hs : IsSieve n s) (hp : p.Prime)
+    (hb : p ≤ n) (hm : 6 ∣ m) (hc : p.Coprime 6) (hk : p / m < len)
+    (hfold : forallB (wieferichAtK s) (index (p % m)) len (m / 3)) : ¬ Wieferich p :=
+  not_wieferich_of_fold_offset hs hp hb hm hc rfl (Nat.zero_le _) (by simpa using hk)
+    (by simpa using hfold)
 
 end MillerRabin
