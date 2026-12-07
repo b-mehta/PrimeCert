@@ -360,13 +360,12 @@ public theorem IsSieve.prime {n lit t p : ℕ} (h : IsSieve n lit) (h1 : Nat.ble
 public theorem IsSieve.testBit_of_prime {n lit p : ℕ} (h : IsSieve n lit) (hp : p.Prime)
     (hb : p ≤ n) (hc : p.Coprime 6) : lit.testBit (index p) := by grind [IsSieve, hp.two_le]
 
-/-- If `f` holds at the `len` indices `index r + d * i` for `j ≤ i < j + len`, where `d = m / 3`
-and `6 ∣ m`, then `f` holds at `index (r + m * k)` for `j ≤ k < j + len`. The step `d` is a
-separate argument so that a caller can give it as a numeral. -/
-public theorem apply_index_add_mul_of_forallB {f : ℕ → Bool} {r m d j k len : ℕ}
-    (hr : r.Coprime 6) (hm : 6 ∣ m) (hd : m / 3 = d) (hj : j ≤ k)
-    (hk : k - j < len) (hfold : forallB f (index r + d * j) len d) :
-    f (index (r + m * k)) := by
+/-- If `f` holds at the `len` indices `index r + m / 3 * i` for `j ≤ i < j + len`, where `6 ∣ m`,
+then `f` holds at `index (r + m * k)` for `j ≤ k < j + len`. -/
+public theorem apply_index_add_mul_of_forallB {f : ℕ → Bool} {r m j k len : ℕ}
+    (hr : r.Coprime 6) (hm : 6 ∣ m) (hj : j ≤ k) (hk : k - j < len)
+    (hfold : forallB f (index r + m / 3 * j) len (m / 3)) : f (index (r + m * k)) := by
+  generalize hd : m / 3 = d at hfold
   obtain ⟨c, rfl⟩ := hm
   obtain rfl : d = 2 * c := by lia
   obtain ⟨e, rfl⟩ := Nat.exists_eq_add_of_le hj
