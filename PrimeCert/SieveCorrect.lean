@@ -357,13 +357,14 @@ public theorem IsSieve.prime {n lit t p : ℕ} (h : IsSieve n lit) (h1 : Nat.ble
     Nat.Prime p := by
   grind [IsSieve, Nat.beq_eq, Nat.ble_eq]
 
-/-- A prime within the range of a sieve sets its own bit. -/
+/-- A prime `p ≤ n` coprime to 6 has its bit set in a sieve up to `n`. -/
 public theorem IsSieve.testBit_of_prime {n lit p : ℕ} (h : IsSieve n lit) (hp : p.Prime)
     (hb : p ≤ n) (hc : p.Coprime 6) : lit.testBit (index p) := by
   grind [IsSieve, hp.two_le]
 
-/-- Read the value at one member of a class from a scan starting at position `j` of that class,
-whose successive members sit `d` indices apart. -/
+/-- If `f` holds at the `len` indices `index r + d * i` for `j ≤ i < j + len`, where `d = m / 3`
+and `6 ∣ m`, then `f` holds at `index (r + m * k)` for `j ≤ k < j + len`. The step `d` is a
+separate argument so that a caller can give it as a numeral. -/
 public theorem apply_index_add_mul_of_forallB {f : ℕ → Bool} {r m d j k len : ℕ}
     (hr : r.Coprime 6) (hm : 6 ∣ m) (hd : m / 3 = d) (hj : j ≤ k)
     (hk : k - j < len) (hfold : forallB f (index r + d * j) len d) :
