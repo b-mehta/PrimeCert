@@ -113,15 +113,6 @@ public theorem Nat.and_add_ldiff {a b : ℕ} : (a &&& b) + a.ldiff b = a := by
 public theorem Nat.sub_and_eq_ldiff {a b : ℕ} : a - (a &&& b) = a.ldiff b := by
   grind [Nat.and_add_ldiff]
 
-/-- A prime other than `2` and `3` is 1 or 5 modulo 6. -/
-public theorem Nat.Prime.mod_six_eq_one_or_five {p : ℕ} (hp : p.Prime) (hp₂ : p ≠ 2) (hp₃ : p ≠ 3) :
-    p % 6 = 1 ∨ p % 6 = 5 := by
-  have h₂ : p % 2 = 1 := Nat.odd_iff.mp (hp.eq_two_or_odd'.resolve_left (by lia))
-  have h₃ : p % 3 ≠ 0 := by
-    rw [ne_eq, ← Nat.dvd_iff_mod_eq_zero, Nat.dvd_prime_two_le hp (by lia)]
-    lia
-  lia
-
 /-- A natural number is coprime to 6 exactly when it is 1 or 5 modulo 6. -/
 @[grind =]
 public theorem Nat.coprime_six_iff {m : ℕ} : m.Coprime 6 ↔ m % 6 = 1 ∨ m % 6 = 5 := by
@@ -134,4 +125,10 @@ attribute [grind .] Nat.Coprime.mod_six_eq_one_or_five
 /-- A prime other than `2` and `3` is coprime to 6. -/
 public theorem Nat.Prime.coprime_six {p : ℕ} (hp : p.Prime) (hp₂ : p ≠ 2) (hp₃ : p ≠ 3) :
     p.Coprime 6 :=
-  Nat.coprime_six_iff.2 (hp.mod_six_eq_one_or_five hp₂ hp₃)
+  ((Nat.coprime_primes hp Nat.prime_two).2 hp₂).mul_right
+    ((Nat.coprime_primes hp Nat.prime_three).2 hp₃)
+
+/-- A prime other than `2` and `3` is 1 or 5 modulo 6. -/
+public theorem Nat.Prime.mod_six_eq_one_or_five {p : ℕ} (hp : p.Prime) (hp₂ : p ≠ 2) (hp₃ : p ≠ 3) :
+    p % 6 = 1 ∨ p % 6 = 5 :=
+  (hp.coprime_six hp₂ hp₃).mod_six_eq_one_or_five
