@@ -8,6 +8,7 @@ module
 public import PrimeCert.Bits
 public import Mathlib.Algebra.BigOperators.Intervals
 
+import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 import Mathlib.Data.Nat.Digits.Defs
 
 /-!
