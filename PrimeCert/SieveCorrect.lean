@@ -368,14 +368,12 @@ public theorem apply_index_add_mul_of_forallB {f : ℕ → Bool} {r m d j k len 
     (hr : r.Coprime 6) (hm : 6 ∣ m) (hd : m / 3 = d) (hj : j ≤ k)
     (hk : k - j < len) (hfold : forallB f (index r + d * j) len d) :
     f (index (r + m * k)) := by
-  subst hd
   obtain ⟨c, rfl⟩ := hm
+  obtain rfl : d = 2 * c := by lia
   obtain ⟨e, rfl⟩ := Nat.exists_eq_add_of_le hj
-  have h3 : 6 * c / 3 = 2 * c := by lia
-  rw [h3] at hfold
-  have := (forallB_iff f _ len _).mp hfold e (by simpa using hk)
+  have := (forallB_iff f _ len _).mp hfold e (by lia)
   rw [mul_assoc, index_add_six_mul hr]
   convert this using 2
-  ring
+  lia
 
 end PrimeCert.Sieve
