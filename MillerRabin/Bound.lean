@@ -45,7 +45,7 @@ public theorem eval_of_offset {f : ℕ → Bool} {r m d j k len : ℕ}
   have h3 : 6 * c / 3 = 2 * c := by lia
   rw [h3] at hfold
   have := (forallB_iff f _ len _).mp hfold e (by simpa using hk)
-  rw [mul_assoc, index_add hr]
+  rw [mul_assoc, index_add_six_mul hr]
   convert this using 2
   ring
 
