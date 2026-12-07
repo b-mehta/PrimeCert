@@ -83,8 +83,7 @@ theorem value_add_two_mul {k m : ℕ} : value (k + 2 * m) = value k + 6 * m := b
 
 /-- Adding `6*m` to a number coprime to 6 adds `2*m` to its index. -/
 public theorem index_add_six_mul {r m : ℕ} (hr : r.Coprime 6) :
-    index (r + 6 * m) = index r + 2 * m := by
-  grind [index]
+    index (r + 6 * m) = index r + 2 * m := by grind [index]
 
 /-- The number at an index rises with the index. -/
 public theorem value_strictMono : StrictMono value := by grind [value, StrictMono]
@@ -359,8 +358,7 @@ public theorem IsSieve.prime {n lit t p : ℕ} (h : IsSieve n lit) (h1 : Nat.ble
 
 /-- A prime `p ≤ n` coprime to 6 has its bit set in a sieve up to `n`. -/
 public theorem IsSieve.testBit_of_prime {n lit p : ℕ} (h : IsSieve n lit) (hp : p.Prime)
-    (hb : p ≤ n) (hc : p.Coprime 6) : lit.testBit (index p) := by
-  grind [IsSieve, hp.two_le]
+    (hb : p ≤ n) (hc : p.Coprime 6) : lit.testBit (index p) := by grind [IsSieve, hp.two_le]
 
 /-- If `f` holds at the `len` indices `index r + d * i` for `j ≤ i < j + len`, where `d = m / 3`
 and `6 ∣ m`, then `f` holds at `index (r + m * k)` for `j ≤ k < j + len`. The step `d` is a

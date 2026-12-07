@@ -30,8 +30,7 @@ when the number at `t` fails `Wieferich`. -/
 
 /-- The check holds exactly when the bit is clear or the number there fails `Wieferich`. -/
 @[simp, grind =] public theorem wieferichAtK_iff {s t : ℕ} :
-    wieferichAtK s t ↔ ¬ s.testBit t ∨ ¬ wieferichK (value t) := by
-  grind [wieferichAtK]
+    wieferichAtK s t ↔ ¬ s.testBit t ∨ ¬ wieferichK (value t) := by grind [wieferichAtK]
 
 /-- A prime `p ≤ n` coprime to 6 at whose index `wieferichAtK s` holds is not Wieferich. -/
 public theorem not_wieferich_of_check {n s p : ℕ} (hs : IsSieve n s) (hp : p.Prime)
