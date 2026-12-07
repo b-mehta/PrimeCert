@@ -36,7 +36,8 @@ def Mirimanoff (p : ℕ) : Prop :=
 noncomputable def mirimanoffK (p : ℕ) : Bool :=
   powModK 3 (p.sub 1) (p.pow 2) |>.beq 1
 
-@[simp] theorem wieferichK_eq_true_iff (p : ℕ) (hp : p ≠ 1) : wieferichK p ↔ Wieferich p := by
+@[simp] public theorem wieferichK_eq_true_iff (p : ℕ) (hp : p ≠ 1) :
+    wieferichK p ↔ Wieferich p := by
   have hp2 : p ^ 2 ≠ 1 := by rwa [ne_eq, sq, mul_eq_one, and_self]
   rw [Wieferich, wieferichK, Nat.beq_eq, Nat.ModEq, Nat.one_mod_eq_one.mpr hp2,
     powModK_eq, Nat.pow_eq, Nat.sub_eq]
