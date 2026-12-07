@@ -26,12 +26,12 @@ open PrimeCert PrimeCert.Sieve
 /-- The Wieferich check at position `t` of the sieve `s`: true when the bit at `t` is clear, or
 when the number at `t` fails `Wieferich`. -/
 @[expose] public noncomputable def wieferichAtK (s t : ℕ) : Bool :=
-  (testBitK s t).not'.or' (wieferichK (valueK t)).not'
+  (testBitK s t).not.or (wieferichK (valueK t)).not
 
 /-- The check holds exactly when the bit is clear or the number there fails `Wieferich`. -/
 @[simp, grind =] public theorem wieferichAtK_iff {s t : ℕ} :
     wieferichAtK s t ↔ ¬ s.testBit t ∨ ¬ wieferichK (value t) := by
-  grind [wieferichAtK, Bool.not'_eq_not, Bool.or'_eq_or]
+  grind [wieferichAtK]
 
 /-- Read the value at one member of a class from a scan starting at position `j` of that class,
 whose successive members sit `d` indices apart. -/
