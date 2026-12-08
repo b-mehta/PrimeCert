@@ -28,18 +28,22 @@ is not `Wieferich`. -/
 @[expose] public noncomputable def wieferichAtK (lit t : ℕ) : Bool :=
   (testBitK lit t).not.or (wieferichK (valueK t)).not
 
+section
+
+variable {n lit p m j len : ℕ}
+
 /-- The check holds exactly when bit `t` is clear or `value t` fails `wieferichK`. -/
-@[simp, grind =] public theorem wieferichAtK_iff {lit t : ℕ} :
+@[simp, grind =] public theorem wieferichAtK_iff {t : ℕ} :
     wieferichAtK lit t ↔ ¬lit.testBit t ∨ ¬wieferichK (value t) := by grind [wieferichAtK]
 
 /-- A prime `p ≤ n` coprime to 6 at whose index `wieferichAtK lit` holds is not Wieferich. -/
-public theorem not_wieferich_of_wieferichAtK {n lit p : ℕ} (hs : IsSieve n lit) (hp : p.Prime)
-    (hb : p ≤ n) (hc : p.Coprime 6) (h : wieferichAtK lit (index p)) : ¬Wieferich p := by
+public theorem not_wieferich_of_wieferichAtK (hs : IsSieve n lit) (hp : p.Prime) (hb : p ≤ n)
+    (hc : p.Coprime 6) (h : wieferichAtK lit (index p)) : ¬Wieferich p := by
   grind [wieferichK_eq_false_iff, hp.ne_one, IsSieve.testBit_of_prime]
 
 /-- If `f` holds at the `len` indices `index r + m / 3 * i` for `j ≤ i < j + len`, where `6 ∣ m`,
 then `f` holds at `index (r + m * k)` for `j ≤ k < j + len`. -/
-theorem apply_index_add_mul_of_forallB {f : ℕ → Bool} {r m j k len : ℕ}
+theorem apply_index_add_mul_of_forallB {f : ℕ → Bool} {r k : ℕ}
     (hr : r.Coprime 6) (hm : 6 ∣ m) (hj : j ≤ k) (hk : k - j < len)
     (hfold : forallB f (index r + m / 3 * j) len (m / 3)) : f (index (r + m * k)) := by
   generalize hd : m / 3 = d at hfold
@@ -53,9 +57,8 @@ theorem apply_index_add_mul_of_forallB {f : ℕ → Bool} {r m j k len : ℕ}
 
 /-- A prime `p ≤ n` coprime to 6 is not Wieferich if `wieferichAtK lit` holds at the `len` indices
 `index (p % m) + m / 3 * i` for `j ≤ i < j + len`, where `6 ∣ m` and `j ≤ p / m < j + len`. -/
-public theorem not_wieferich_of_forallB_offset {n lit p m j len : ℕ} (hs : IsSieve n lit)
-    (hp : p.Prime) (hb : p ≤ n) (hm : 6 ∣ m) (hc : p.Coprime 6) (hj : j ≤ p / m)
-    (hk : p / m - j < len)
+public theorem not_wieferich_of_forallB_offset (hs : IsSieve n lit) (hp : p.Prime) (hb : p ≤ n)
+    (hm : 6 ∣ m) (hc : p.Coprime 6) (hj : j ≤ p / m) (hk : p / m - j < len)
     (hfold : forallB (wieferichAtK lit) (index (p % m) + m / 3 * j) len (m / 3)) :
     ¬Wieferich p :=
   not_wieferich_of_wieferichAtK hs hp hb hc <| by
@@ -65,10 +68,12 @@ public theorem not_wieferich_of_forallB_offset {n lit p m j len : ℕ} (hs : IsS
 
 /-- A prime `p ≤ n` coprime to 6 is not Wieferich if `wieferichAtK lit` holds at the `len` indices
 `index (p % m) + m / 3 * i` for `i < len`, where `6 ∣ m` and `p / m < len`. -/
-public theorem not_wieferich_of_forallB {n lit p m len : ℕ} (hs : IsSieve n lit) (hp : p.Prime)
-    (hb : p ≤ n) (hm : 6 ∣ m) (hc : p.Coprime 6) (hk : p / m < len)
+public theorem not_wieferich_of_forallB (hs : IsSieve n lit) (hp : p.Prime) (hb : p ≤ n)
+    (hm : 6 ∣ m) (hc : p.Coprime 6) (hk : p / m < len)
     (hfold : forallB (wieferichAtK lit) (index (p % m)) len (m / 3)) : ¬Wieferich p :=
   not_wieferich_of_forallB_offset hs hp hb hm hc (Nat.zero_le _) (by simpa using hk)
     (by simpa using hfold)
+
+end
 
 end MillerRabin
