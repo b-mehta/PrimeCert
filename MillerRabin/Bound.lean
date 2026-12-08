@@ -8,7 +8,6 @@ module
 
 public import MillerRabin.Defs
 public import PrimeCert.SieveCorrect
-public import PrimeCert.ForallB
 
 import PrimeCert.ForMathlib
 
