@@ -44,7 +44,9 @@ public theorem not_wieferich_of_forallB_offset {n lit p m j len : ℕ} (hs : IsS
     (hfold : forallB (wieferichAtK lit) (index (p % m) + m / 3 * j) len (m / 3)) :
     ¬Wieferich p :=
   not_wieferich_of_wieferichAtK hs hp hb hc <| by
-    simpa [Nat.mod_add_div] using apply_index_add_mul_of_forallB (hc.mod_six hm) hm hj hk hfold
+    have hr : (p % m).Coprime 6 := by
+      rwa [Nat.coprime_six_iff, Nat.mod_mod_of_dvd p hm, ← Nat.coprime_six_iff]
+    simpa [Nat.mod_add_div] using apply_index_add_mul_of_forallB hr hm hj hk hfold
 
 /-- A prime `p ≤ n` coprime to 6 is not Wieferich if `wieferichAtK lit` holds at the `len` indices
 `index (p % m) + m / 3 * i` for `i < len`, where `6 ∣ m` and `p / m < len`. -/

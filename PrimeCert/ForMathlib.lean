@@ -131,11 +131,6 @@ public theorem Nat.coprime_six_iff {m : ℕ} : m.Coprime 6 ↔ m % 6 = 1 ∨ m %
 public alias ⟨Nat.Coprime.mod_six_eq_one_or_five, _⟩ := Nat.coprime_six_iff
 attribute [grind .] Nat.Coprime.mod_six_eq_one_or_five
 
-/-- A number coprime to 6 stays coprime to 6 after reduction modulo a multiple of 6. -/
-public theorem Nat.Coprime.mod_six {p m : ℕ} (hp : p.Coprime 6) (hm : 6 ∣ m) :
-    (p % m).Coprime 6 := by
-  rwa [Nat.coprime_six_iff, Nat.mod_mod_of_dvd p hm, ← Nat.coprime_six_iff]
-
 /-- A prime other than `2` and `3` is coprime to 6. -/
 public theorem Nat.Prime.coprime_six {p : ℕ} (hp : p.Prime) (hp₂ : p ≠ 2) (hp₃ : p ≠ 3) :
     p.Coprime 6 :=
