@@ -16,20 +16,22 @@ reduction. The state is one natural number used as a bitset, `M` is its top inde
 namespace PrimeCert.Sieve
 
 /-- Whether bit `i` of `b` is set (`testBitK_eq_testBit` in `SieveCorrect`). -/
-@[expose] public def testBitK (b i : Nat) : Bool := Nat.ble 1 (b.land (Nat.shiftLeft 1 i))
+@[expose] public def testBitK (b i : Nat) : Bool :=
+  Nat.ble (nat_lit 1) (b.land (Nat.shiftLeft (nat_lit 1) i))
 
 /-- The number sitting at coprime-to-6 index `k`: `0↦1, 1↦5, 2↦7, 3↦11, 4↦13, …`. -/
 @[expose] public def value (k : Nat) : Nat := (k * 3 + 1) + k % 2
 
 /-- `value` in the raw `Nat` operations the kernel-side defs use. -/
-@[expose] public def valueK (k : Nat) : Nat := (k.mul 3).succ.add (k.mod 2)
+@[expose] public def valueK (k : Nat) : Nat :=
+  (k.mul (nat_lit 3)).succ.add (k.mod (nat_lit 2))
 
 /-- The coprime-to-6 index holding the number `q`, inverse to `value` on `1, 5, 7, 11, 13, …`
 (`value_index` and `index_value` in `SieveCorrect`). -/
 @[expose] public def index (q : Nat) : Nat := (q - 1) / 3
 
 /-- `index` in the raw `Nat` operations the kernel-side defs use. -/
-@[expose] public def indexK (q : Nat) : Nat := (q.sub 1).div 3
+@[expose] public def indexK (q : Nat) : Nat := (q.sub (nat_lit 1)).div (nat_lit 3)
 
 /-- The natural number whose binary digits below position `M` are set at the first `2^n` positions
 of each of `A, A + 2*p, A + 4*p, …` and `B, B + 2*p, B + 4*p, …`; `n` counts doubling rounds. -/
