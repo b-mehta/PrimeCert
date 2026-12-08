@@ -6,7 +6,6 @@ Authors: Bhavik Mehta
 module
 
 public import PrimeCert.Sieve
-public import PrimeCert.ForallB
 public import Mathlib.Data.Nat.Prime.Basic
 public import Mathlib.Order.Monotone.Defs
 
@@ -84,20 +83,6 @@ theorem value_add_two_mul {k m : ℕ} : value (k + 2 * m) = value k + 6 * m := b
 /-- Adding `6*m` to a number coprime to 6 adds `2*m` to its index. -/
 public theorem index_add_six_mul {r m : ℕ} (hr : r.Coprime 6) :
     index (r + 6 * m) = index r + 2 * m := by grind [index]
-
-/-- If `f` holds at the `len` indices `index r + m / 3 * i` for `j ≤ i < j + len`, where `6 ∣ m`,
-then `f` holds at `index (r + m * k)` for `j ≤ k < j + len`. -/
-public theorem apply_index_add_mul_of_forallB {f : ℕ → Bool} {r m j k len : ℕ}
-    (hr : r.Coprime 6) (hm : 6 ∣ m) (hj : j ≤ k) (hk : k - j < len)
-    (hfold : forallB f (index r + m / 3 * j) len (m / 3)) : f (index (r + m * k)) := by
-  generalize hd : m / 3 = d at hfold
-  obtain ⟨c, rfl⟩ := hm
-  obtain rfl : d = 2 * c := by lia
-  obtain ⟨e, rfl⟩ := Nat.exists_eq_add_of_le hj
-  have := (forallB_iff f _ len _).mp hfold e (by lia)
-  rw [mul_assoc, index_add_six_mul hr]
-  convert this using 2
-  lia
 
 /-- The number at an index rises with the index. -/
 public theorem value_strictMono : StrictMono value := by grind [value, StrictMono]

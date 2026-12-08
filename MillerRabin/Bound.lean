@@ -7,6 +7,7 @@ Authors: Bhavik Mehta
 module
 
 public import MillerRabin.Defs
+public import PrimeCert.ForallB
 public import PrimeCert.SieveCorrect
 
 import PrimeCert.ForMathlib
@@ -35,6 +36,20 @@ is not `Wieferich`. -/
 public theorem not_wieferich_of_wieferichAtK {n lit p : ℕ} (hs : IsSieve n lit) (hp : p.Prime)
     (hb : p ≤ n) (hc : p.Coprime 6) (h : wieferichAtK lit (index p)) : ¬Wieferich p := by
   grind [wieferichK_eq_false_iff, hp.ne_one, IsSieve.testBit_of_prime]
+
+/-- If `f` holds at the `len` indices `index r + m / 3 * i` for `j ≤ i < j + len`, where `6 ∣ m`,
+then `f` holds at `index (r + m * k)` for `j ≤ k < j + len`. -/
+theorem apply_index_add_mul_of_forallB {f : ℕ → Bool} {r m j k len : ℕ}
+    (hr : r.Coprime 6) (hm : 6 ∣ m) (hj : j ≤ k) (hk : k - j < len)
+    (hfold : forallB f (index r + m / 3 * j) len (m / 3)) : f (index (r + m * k)) := by
+  generalize hd : m / 3 = d at hfold
+  obtain ⟨c, rfl⟩ := hm
+  obtain rfl : d = 2 * c := by lia
+  obtain ⟨e, rfl⟩ := Nat.exists_eq_add_of_le hj
+  have := (forallB_iff f _ len _).mp hfold e (by lia)
+  rw [mul_assoc, index_add_six_mul hr]
+  convert this using 2
+  lia
 
 /-- A prime `p ≤ n` coprime to 6 is not Wieferich if `wieferichAtK lit` holds at the `len` indices
 `index (p % m) + m / 3 * i` for `j ≤ i < j + len`, where `6 ∣ m` and `j ≤ p / m < j + len`. -/
