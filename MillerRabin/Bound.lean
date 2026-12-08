@@ -13,7 +13,7 @@ import PrimeCert.ForMathlib
 
 /-! # The Wieferich condition along a residue class of a sieve
 
-`wieferichAtK s t` checks the Wieferich condition at index `t` of the sieve `s`, with
+`wieferichAtK lit t` checks the Wieferich condition at index `t` of the sieve `lit`, with
 `wieferichAtK_iff` as its specification. `not_wieferich_of_forallB` concludes that a prime is not
 Wieferich from a `forallB` scan of its residue class modulo `m`.
 -/
@@ -22,36 +22,36 @@ namespace MillerRabin
 
 open PrimeCert PrimeCert.Sieve
 
-/-- The Wieferich check at position `t` of the sieve `s`: true when the bit at `t` is clear, or
+/-- The Wieferich check at position `t` of the sieve `lit`: true when the bit at `t` is clear, or
 when the number at `t` fails `Wieferich`. -/
-@[expose] public noncomputable def wieferichAtK (s t : ℕ) : Bool :=
-  (testBitK s t).not.or (wieferichK (valueK t)).not
+@[expose] public noncomputable def wieferichAtK (lit t : ℕ) : Bool :=
+  (testBitK lit t).not.or (wieferichK (valueK t)).not
 
 /-- The check holds exactly when the bit is clear or the number there fails `Wieferich`. -/
-@[simp, grind =] public theorem wieferichAtK_iff {s t : ℕ} :
-    wieferichAtK s t ↔ ¬ s.testBit t ∨ ¬ wieferichK (value t) := by grind [wieferichAtK]
+@[simp, grind =] public theorem wieferichAtK_iff {lit t : ℕ} :
+    wieferichAtK lit t ↔ ¬ lit.testBit t ∨ ¬ wieferichK (value t) := by grind [wieferichAtK]
 
-/-- A prime `p ≤ n` coprime to 6 at whose index `wieferichAtK s` holds is not Wieferich. -/
-public theorem not_wieferich_of_wieferichAtK {n s p : ℕ} (hs : IsSieve n s) (hp : p.Prime)
-    (hb : p ≤ n) (hc : p.Coprime 6) (h : wieferichAtK s (index p)) :
+/-- A prime `p ≤ n` coprime to 6 at whose index `wieferichAtK lit` holds is not Wieferich. -/
+public theorem not_wieferich_of_wieferichAtK {n lit p : ℕ} (hs : IsSieve n lit) (hp : p.Prime)
+    (hb : p ≤ n) (hc : p.Coprime 6) (h : wieferichAtK lit (index p)) :
     ¬ Wieferich p := by
   grind [wieferichK_eq_false_iff, hp.ne_one, IsSieve.testBit_of_prime]
 
-/-- A prime `p ≤ n` coprime to 6 is not Wieferich if `wieferichAtK s` holds at the `len` indices
+/-- A prime `p ≤ n` coprime to 6 is not Wieferich if `wieferichAtK lit` holds at the `len` indices
 `index (p % m) + m / 3 * i` for `j ≤ i < j + len`, where `6 ∣ m` and `j ≤ p / m < j + len`. -/
-public theorem not_wieferich_of_forallB_offset {n s p m j len : ℕ} (hs : IsSieve n s)
+public theorem not_wieferich_of_forallB_offset {n lit p m j len : ℕ} (hs : IsSieve n lit)
     (hp : p.Prime) (hb : p ≤ n) (hm : 6 ∣ m) (hc : p.Coprime 6) (hj : j ≤ p / m)
     (hk : p / m - j < len)
-    (hfold : forallB (wieferichAtK s) (index (p % m) + m / 3 * j) len (m / 3)) :
+    (hfold : forallB (wieferichAtK lit) (index (p % m) + m / 3 * j) len (m / 3)) :
     ¬ Wieferich p :=
   not_wieferich_of_wieferichAtK hs hp hb hc <| by
     simpa [Nat.mod_add_div] using apply_index_add_mul_of_forallB (hc.mod_six hm) hm hj hk hfold
 
-/-- A prime `p ≤ n` coprime to 6 is not Wieferich if `wieferichAtK s` holds at the `len` indices
+/-- A prime `p ≤ n` coprime to 6 is not Wieferich if `wieferichAtK lit` holds at the `len` indices
 `index (p % m) + m / 3 * i` for `i < len`, where `6 ∣ m` and `p / m < len`. -/
-public theorem not_wieferich_of_forallB {n s p m len : ℕ} (hs : IsSieve n s) (hp : p.Prime)
+public theorem not_wieferich_of_forallB {n lit p m len : ℕ} (hs : IsSieve n lit) (hp : p.Prime)
     (hb : p ≤ n) (hm : 6 ∣ m) (hc : p.Coprime 6) (hk : p / m < len)
-    (hfold : forallB (wieferichAtK s) (index (p % m)) len (m / 3)) : ¬ Wieferich p :=
+    (hfold : forallB (wieferichAtK lit) (index (p % m)) len (m / 3)) : ¬ Wieferich p :=
   not_wieferich_of_forallB_offset hs hp hb hm hc (Nat.zero_le _) (by simpa using hk)
     (by simpa using hfold)
 
