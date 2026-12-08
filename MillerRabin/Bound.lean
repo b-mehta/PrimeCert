@@ -46,14 +46,13 @@ then `f` holds at `index (r + m * k)` for `j ≤ k < j + len`. -/
 theorem apply_index_add_mul_of_forallB {f : ℕ → Bool} {r k : ℕ}
     (hr : r.Coprime 6) (hm : 6 ∣ m) (hj : j ≤ k) (hk : k - j < len)
     (hfold : forallB f (index r + m / 3 * j) len (m / 3)) : f (index (r + m * k)) := by
-  generalize hd : m / 3 = d at hfold
   obtain ⟨c, rfl⟩ := hm
-  obtain rfl : d = 2 * c := by lia
-  obtain ⟨e, rfl⟩ := Nat.exists_eq_add_of_le hj
-  have := (forallB_iff f _ len _).mp hfold e (by lia)
+  replace hfold : forallB f (index r + 2 * c * j) len (2 * c) := by grind
   rw [mul_assoc, index_add_six_mul hr]
-  convert this using 2
-  lia
+  rw [forallB_iff] at hfold
+  convert hfold _ hk using 2
+  zify [hj]
+  ring
 
 /-- A prime `p ≤ n` coprime to 6 is not Wieferich if `wieferichAtK lit` holds at the `len` indices
 `index (p % m) + m / 3 * i` for `j ≤ i < j + len`, where `6 ∣ m` and `j ≤ p / m < j + len`. -/
