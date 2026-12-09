@@ -21,20 +21,22 @@ one partial chunk (`onesBelowK_eq`).
 
 namespace PrimeCert
 
+variable {lam ones w cnt i p : ℕ}
+
 /-- Masking a window and shifting it down reads the window in place. -/
-theorem land_shiftLeft_shiftRight (x M s : ℕ) : (x &&& (M <<< s)) >>> s = (x >>> s) &&& M := by
+lemma land_shiftLeft_shiftRight {v m s : ℕ} : (v &&& (m <<< s)) >>> s = (v >>> s) &&& m := by
   refine Nat.eq_of_testBit_eq fun i ↦ ?_
   simp [Nat.testBit_shiftRight, Nat.testBit_and, Nat.testBit_shiftLeft]
 
 /-- The set bits of one 64-position chunk. -/
-public theorem popc64K_chunk (lam i : ℕ) :
+public theorem popc64K_chunk :
     popc64K ((lam >>> (64 * i)) &&& ((1 <<< 64) - 1)) = bitSum (lam / 2 ^ (64 * i)) 64 := by
   rw [Nat.one_shiftLeft, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow,
     popc64K_eq_bitSum, bitSum_mod]
 
 /-- The counts table after `fuel` steps: entry `i` holds the set bits below position `64 * i`, and
 the table stops below entry `fuel + 1`. -/
-theorem onesLoopK_spec {lam w : ℕ} (hw : ∀ n, bitSum lam n < 2 ^ w) (fuel : ℕ) :
+lemma onesLoopK_spec (hw : ∀ n, bitSum lam n < 2 ^ w) (fuel : ℕ) :
     (∀ i ≤ fuel, entryK (onesLoopK lam w 0 0 fuel) w i = bitSum lam (64 * i)) ∧
       onesLoopK lam w 0 0 fuel < 2 ^ (w * (fuel + 1)) := by
   induction fuel with
@@ -47,7 +49,7 @@ theorem onesLoopK_spec {lam w : ℕ} (hw : ∀ n, bitSum lam n < 2 ^ w) (fuel : 
     have hval : entryK (onesLoopK lam w 0 0 f) w f +
         popc64K ((lam >>> (64 * f)) &&& ((1 <<< 64) - 1))
         = bitSum lam (64 * (f + 1)) := by
-      rw [ihentry f (by lia), popc64K_chunk lam f, ← bitSum_add, Nat.mul_succ]
+      rw [ihentry f (by lia), popc64K_chunk, ← bitSum_add, Nat.mul_succ]
     have hlt : bitSum lam (64 * (f + 1)) < 2 ^ w := hw _
     have hstep : onesLoopK lam w 0 0 (f + 1)
         = onesLoopK lam w 0 0 f ||| (bitSum lam (64 * (f + 1))) <<< (w * (f + 1)) := by
@@ -63,23 +65,23 @@ theorem onesLoopK_spec {lam w : ℕ} (hw : ∀ n, bitSum lam n < 2 ^ w) (fuel : 
       rw [entryK_lor_shiftLeft_of_zero (entryK_eq_zero_of_lt ihlt) hlt]
 
 /-- Entry `i` of the counts table holds the set bits of `lam` below position `64 * i`. -/
-public theorem entryK_onesK {lam w cnt i : ℕ} (hw : ∀ n, bitSum lam n < 2 ^ w) (hi : i ≤ cnt) :
+public theorem entryK_onesK (hw : ∀ n, bitSum lam n < 2 ^ w) (hi : i ≤ cnt) :
     entryK (onesK lam w cnt) w i = bitSum lam (64 * i) :=
   (onesLoopK_spec hw cnt).1 i hi
 
 /-- `onesBelowK` counts the set bits of `lam` below `p`, from the recorded count at the nearest
 lower multiple of 64 and the bits of the partial chunk. -/
-public theorem onesBelowK_eq {lam ones wc p : ℕ}
-    (hones : entryK ones wc (p / 64) = bitSum lam (64 * (p / 64))) :
-    onesBelowK lam ones wc p = bitSum lam p := by
-  have hentry : ((ones &&& ((2 ^ wc - 1) <<< (wc * (p / 64)))) >>> (wc * (p / 64)))
-      = entryK ones wc (p / 64) := by
+public theorem onesBelowK_eq
+    (hones : entryK ones w (p / 64) = bitSum lam (64 * (p / 64))) :
+    onesBelowK lam ones w p = bitSum lam p := by
+  have hentry : ((ones &&& ((2 ^ w - 1) <<< (w * (p / 64)))) >>> (w * (p / 64)))
+      = entryK ones w (p / 64) := by
     rw [land_shiftLeft_shiftRight, entryK]
     simp [Nat.one_shiftLeft]
   have hpart : popc64K ((lam &&& ((2 ^ (p % 64) - 1) <<< ((p / 64) * 64))) >>> ((p / 64) * 64))
       = bitSum (lam / 2 ^ (64 * (p / 64))) (p % 64) := by
     rw [land_shiftLeft_shiftRight, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow,
-      Nat.mul_comm (p / 64) 64, popc64K_eq_bitSum _,
+      Nat.mul_comm (p / 64) 64, popc64K_eq_bitSum,
       bitSum_of_lt (Nat.mod_lt _ (Nat.two_pow_pos _)) (by lia), bitSum_mod]
   rw [onesBelowK]
   simp only [Nat.div_eq_div, Nat.mod_eq_mod, Nat.land_eq, Nat.shiftRight_eq', Nat.shiftLeft_eq',
