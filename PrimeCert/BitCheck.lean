@@ -59,7 +59,8 @@ every test passed. -/
 lemma tests_of_flag {a b c d e : ℕ} (ha : a ≤ 1) (hb : b ≤ 1) (hc : c ≤ 1) (hd : d ≤ 1)
     (h : (e * 2 + a * b * c * d) % 2 = 1) : a = 1 ∧ b = 1 ∧ c = 1 ∧ d = 1 := by grind
 
-/-- Every entry passed its tests, and the sieve indices strictly increase. -/
+/-- Over `fuel` entries tested from entry zero, every entry passed its tests and the sieve indices
+strictly increase. -/
 public theorem bitCheckLoopK_spec (fuel : ℕ) (h : bitCheckLoopK qs w lit 1 0 fuel % 2 = 1) :
     (∀ i < fuel, entryK qs w i % 6 % 4 = 1 ∧ 0 < index (entryK qs w i) ∧
         (lit >>> index (entryK qs w i)) % 2 = 1) ∧
