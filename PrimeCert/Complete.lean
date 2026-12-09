@@ -8,6 +8,8 @@ module
 public import PrimeCert.BitCheck
 public import PrimeCert.Ones
 
+import PrimeCert.ForMathlib
+
 /-!
 # The packed primes are every prime up to the cutoff
 
@@ -18,7 +20,7 @@ number of entries, so the map is onto: every prime from 5 to the cutoff sits in 
 
 namespace PrimeCert
 
-open Sieve (IsSieve value index value_index)
+open Sieve (IsSieve value index value_index value_strictMono)
 
 /-- The blockwise count is the count of set positions. -/
 public theorem popcLoopK_eq_bitSum (b acc fuel : ℕ) :
@@ -30,9 +32,6 @@ public theorem popcLoopK_eq_bitSum (b acc fuel : ℕ) :
     simp only [Nat.add_eq, Nat.mul_eq, Nat.sub_eq, Nat.land_eq, Nat.shiftRight_eq',
       Nat.shiftLeft_eq', Nat.zero_add]
     rw [Nat.mul_comm f 64, popc64K_chunk, ih, Nat.mul_succ, bitSum_add, Nat.add_assoc]
-
-/-- The number at an index rises with the index. -/
-theorem value_le_value {t t' : ℕ} (h : t ≤ t') : value t ≤ value t' := by grind [value]
 
 /-- Every entry sits below the cutoff, since the top one does and the entries rise. -/
 theorem entryK_le {qs w lit cnt M : ℕ} (h : bitCheckLoopK qs w lit 1 0 cnt % 2 = 1)
@@ -48,7 +47,7 @@ theorem entryK_le {qs w lit cnt M : ℕ} (h : bitCheckLoopK qs w lit 1 0 cnt % 2
   have htopvalue := htop hcnt
   rw [htopidx] at htopvalue
   rw [← value_index_entryK h hi]
-  exact le_trans (value_le_value hle) htopvalue
+  exact le_trans (value_strictMono.monotone hle) htopvalue
 
 /-- Every set position below `64 * chunks` is the sieve index of some packed entry, since the
 entries inject into the set positions and the counts agree. -/
@@ -75,13 +74,6 @@ theorem exists_entry_of_testBit {qs w lit cnt chunks : ℕ}
     exact Finset.mem_filter.2 ⟨Finset.mem_range.2 htlt, ht⟩
   simpa only [Finset.mem_image, Finset.mem_range] using hmem
 
-/-- A prime of at least 5 is coprime to 6. -/
-public theorem mod_six_of_prime {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) : p % 6 = 1 ∨ p % 6 = 5 := by
-  have h2 : ¬ (2 ∣ p) := fun hd ↦ by rcases hp.eq_one_or_self_of_dvd 2 hd with h | h <;> lia
-  have h3 : ¬ (3 ∣ p) := fun hd ↦ by rcases hp.eq_one_or_self_of_dvd 3 hd with h | h <;> lia
-  rw [Nat.dvd_iff_mod_eq_zero] at h2 h3
-  lia
-
 /-- What the two loops say about the block of packed primes: every entry is a prime from 5 to the
 cutoff, every such prime is an entry, and the entries are distinct. -/
 public theorem primeBlock_spec {qs w lit M cnt chunks : ℕ} (hsieve : IsSieve M lit)
@@ -107,8 +99,8 @@ public theorem primeBlock_spec {qs w lit M cnt chunks : ℕ} (hsieve : IsSieve M
   refine ⟨fun i hi ↦ ⟨entryK_prime hsieve h hi (hbound i hi), hfive i hi, hbound i hi⟩,
     fun p hp h5 hpM ↦ ?_,
     fun i j hi hj hij ↦ entryK_injOn h hi hj hij⟩
-  have hmod : p % 6 = 1 ∨ p % 6 = 5 := mod_six_of_prime hp h5
-  have hvalue : value (index p) = p := value_index hmod
+  have hmod : p % 6 = 1 ∨ p % 6 = 5 := hp.mod_six_eq_one_or_five (by lia) (by lia)
+  have hvalue : value (index p) = p := value_index (Nat.coprime_six_iff.2 hmod)
   have hidxpos : index p ≠ 0 := by simp only [index]; lia
   have hbit : lit.testBit (index p) := (hsieve _ hidxpos (by rwa [hvalue])).2 (by rwa [hvalue])
   have hltp : index p < 64 * chunks := by simp only [index]; lia
