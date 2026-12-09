@@ -10,6 +10,7 @@ public import PrimeCert.Meta.Pocklington3
 public import PrimeCert.Meta.PowMod
 public import PrimeCert.Meta.PrimeCert
 public import PrimeCert.Meta.SmallPrime
+public import PrimeCert.Ones
 public import PrimeCert.Pocklington
 public import PrimeCert.Pocklington3
 public import PrimeCert.PopCount

@@ -28,6 +28,34 @@ namespace PrimeCert
   let c := (b.add (b.shiftRight (nat_lit 4))).land (nat_lit 0x0f0f0f0f0f0f0f0f)
   ((c.mul (nat_lit 0x0101010101010101)).shiftRight (nat_lit 56)).land (nat_lit 0xff)
 
+/-- Perform `fuel` steps, appending to `ones` the running count of set bits of `lam`: entry `i`
+holds the number of set bits below position `64 * i`, in `w`-bit entries. -/
+@[expose] public noncomputable def onesLoopK (lam w ones start fuel : Nat) : Nat :=
+  fuel.rec ones fun i t ↦
+    t.lor
+      (((entryK t w (start.add i)).add
+          (popc64K ((lam.shiftRight ((start.add i).mul (nat_lit 64))).land
+            ((Nat.shiftLeft (nat_lit 1) (nat_lit 64)).sub (nat_lit 1))))).shiftLeft
+        (w.mul (start.add i).succ))
+
+/-- Running counts of the set bits of `lam` at every multiple of 64, covering positions below
+`64 * cnt` (`entryK_onesK` in `PrimeCert.Ones`). -/
+@[expose] public noncomputable def onesK (lam w cnt : Nat) : Nat :=
+  onesLoopK lam w (nat_lit 0) (nat_lit 0) cnt
+
+/-- Set bits of `lam` below position `p`, from the recorded count at the nearest lower multiple of
+64 plus the bits of the partial chunk (`onesBelowK_eq` in `PrimeCert.Ones`). -/
+@[expose] public noncomputable def onesBelowK (lam ones w p : Nat) : Nat :=
+  ((ones.land
+        ((((nat_lit 1).shiftLeft w).sub (nat_lit 1)).shiftLeft
+          (w.mul (p.div (nat_lit 64))))).shiftRight
+      (w.mul (p.div (nat_lit 64)))).add
+    (popc64K
+      ((lam.land
+          ((((nat_lit 1).shiftLeft (p.mod (nat_lit 64))).sub (nat_lit 1)).shiftLeft
+            ((p.div (nat_lit 64)).mul (nat_lit 64)))).shiftRight
+        ((p.div (nat_lit 64)).mul (nat_lit 64))))
+
 /-- Test entry `i`: its value is 1 or 5 modulo 6, its sieve index exceeds the previous one, and its
 sieve bit is set. The result carries that index above bit 0 and the running flag in bit 0
 (`bitCheckStepK_eq` in `PrimeCert.BitCheck`). -/
@@ -47,6 +75,30 @@ sieve bit is set. The result carries that index above bit 0 and the running flag
   fuel.rec st fun i s ↦ bitCheckStepK qs w lit s (start.add i)
 
 /-! ### Loop recurrences -/
+
+/-- Peel the top step of the counts table, in the form the definition uses. -/
+public theorem onesLoopK_succ (lam w ones start fuel : Nat) :
+    onesLoopK lam w ones start (fuel + 1)
+      = (onesLoopK lam w ones start fuel).lor
+          (((entryK (onesLoopK lam w ones start fuel) w (start + fuel)).add
+              (popc64K ((lam.shiftRight ((start + fuel) * 64)).land
+                ((Nat.shiftLeft 1 64).sub 1)))).shiftLeft
+            (w * (start + fuel).succ)) := rfl
+
+/-- Fuel additivity for the counts table. -/
+public theorem onesLoopK_add (lam w ones start a b : Nat) :
+    onesLoopK lam w ones start (a + b)
+      = onesLoopK lam w (onesLoopK lam w ones start a) (start + a) b := by
+  induction b with
+  | zero => rfl
+  | succ b ih => grind [onesLoopK_succ]
+
+/-- One chain step for the counts table: with `L` a loop of `len + rest` steps and a kernel-checked
+equation saying `len` steps reach `ones'`, restate `L` as a loop from `ones'`. -/
+public theorem onesLoopK_chain (L lam w ones ones' start len rest : Nat)
+    (hP : L = onesLoopK lam w ones start (len.add rest))
+    (h : (onesLoopK lam w ones start len).beq ones') :
+    L = onesLoopK lam w ones' (start.add len) rest := by grind [onesLoopK_add, Nat.beq_eq]
 
 /-- Peel the top test, in the form the definition uses. -/
 public theorem bitCheckLoopK_succ (qs w lit st start fuel : Nat) :
@@ -82,6 +134,21 @@ public def popc64 (v : Nat) : Nat :=
   let b := (a &&& 0x3333333333333333) + ((a >>> 2) &&& 0x3333333333333333)
   let c := (b + (b >>> 4)) &&& 0x0f0f0f0f0f0f0f0f
   ((c * 0x0101010101010101) >>> 56) &&& 0xff
+
+/-- Set bits of `lam` below position `p`, from the recorded count at the nearest lower multiple of
+64 plus the bits of the partial chunk. -/
+public def onesBelow (lam ones w p : Nat) : Nat :=
+  ((ones &&& (((1 <<< w) - 1) <<< (w * (p / 64)))) >>> (w * (p / 64)))
+    + popc64 ((lam &&& (((1 <<< (p % 64)) - 1) <<< ((p / 64) * 64))) >>> ((p / 64) * 64))
+
+/-- Perform `fuel` steps, appending to `ones` the running count of set bits of `lam`. -/
+public def onesLoop (lam w ones start fuel : Nat) : Nat := Id.run do
+  let mut t := ones
+  for i in [0:fuel] do
+    let j := start + i
+    let c := popc64 ((lam >>> (j * 64)) &&& ((1 <<< 64) - 1))
+    t := t ||| ((entry t w j + c) <<< (w * (j + 1)))
+  return t
 
 /-- Test entry `i`, carrying its sieve index above bit 0 and the running flag in bit 0. -/
 public def bitCheckStep (qs w lit st i : Nat) : Nat :=
