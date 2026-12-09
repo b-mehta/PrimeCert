@@ -13,8 +13,8 @@ import Mathlib.Data.Nat.Bitwise
 # Reading a packed entry
 
 A table is one natural number holding `w`-bit entries, lowest first, and `entryK qs w i` reads entry
-`i` (`entryK_eq_div_mod`). A loop writing one entry per step reads its entries back from
-`entryK_of_lor_chain`.
+`i` (`entryK_eq_div_mod`). A loop writing one entry per step, each from a value fixed before the
+loop runs, reads its entries back from `entryK_of_lor_chain`.
 -/
 
 namespace PrimeCert
