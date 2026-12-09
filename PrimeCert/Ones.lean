@@ -47,9 +47,9 @@ lemma onesLoopK_spec (hw : ∀ n, bitSum lam n < 2 ^ w) (fuel : ℕ) :
   | succ f ih =>
     obtain ⟨ihentry, ihlt⟩ := ih
     have hval : entryK (onesLoopK lam w 0 0 f) w f +
-        popc64K ((lam >>> (64 * f)) &&& ((1 <<< 64) - 1))
+        popc64K ((lam >>> (f * 64)) &&& ((1 <<< 64) - 1))
         = bitSum lam (64 * (f + 1)) := by
-      rw [ihentry f (by lia), popc64K_chunk, ← bitSum_add, Nat.mul_succ]
+      rw [ihentry f (by lia), Nat.mul_comm f 64, popc64K_chunk, ← bitSum_add, Nat.mul_succ]
     have hlt : bitSum lam (64 * (f + 1)) < 2 ^ w := hw _
     have hstep : onesLoopK lam w 0 0 (f + 1)
         = onesLoopK lam w 0 0 f ||| (bitSum lam (64 * (f + 1))) <<< (w * (f + 1)) := by

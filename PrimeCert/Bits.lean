@@ -34,7 +34,7 @@ holds the number of set bits below position `64 * i`, in `w`-bit entries. -/
   fuel.rec ones fun i t ↦
     t.lor
       (((entryK t w (start.add i)).add
-          (popc64K ((lam.shiftRight (Nat.mul (nat_lit 64) (start.add i))).land
+          (popc64K ((lam.shiftRight ((start.add i).mul (nat_lit 64))).land
             ((Nat.shiftLeft (nat_lit 1) (nat_lit 64)).sub (nat_lit 1))))).shiftLeft
         (w.mul (start.add i).succ))
 
@@ -89,7 +89,7 @@ public theorem onesLoopK_succ (lam w ones start fuel : Nat) :
     onesLoopK lam w ones start (fuel + 1)
       = (onesLoopK lam w ones start fuel).lor
           (((entryK (onesLoopK lam w ones start fuel) w (start + fuel)).add
-              (popc64K ((lam.shiftRight (64 * (start + fuel))).land
+              (popc64K ((lam.shiftRight ((start + fuel) * 64)).land
                 ((Nat.shiftLeft 1 64).sub 1)))).shiftLeft
             (w * (start + fuel).succ)) := rfl
 
@@ -174,7 +174,7 @@ public def onesLoop (lam w ones start fuel : Nat) : Nat := Id.run do
   let mut t := ones
   for i in [0:fuel] do
     let j := start + i
-    let c := popc64 ((lam >>> (64 * j)) &&& ((1 <<< 64) - 1))
+    let c := popc64 ((lam >>> (j * 64)) &&& ((1 <<< 64) - 1))
     t := t ||| ((entry t w j + c) <<< (w * (j + 1)))
   return t
 
