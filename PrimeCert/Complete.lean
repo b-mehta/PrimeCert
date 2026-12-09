@@ -50,8 +50,8 @@ theorem entryK_le {qs w lit cnt M : ℕ} (h : bitCheckLoopK qs w lit 1 0 cnt % 2
   rw [← value_index_entryK h hi]
   exact le_trans (value_le_value hle) htopvalue
 
-/-- The set positions of the sieve are exactly the sieve indices of the packed entries: the entries
-inject into them and the counts agree. -/
+/-- Every set position below `64 * chunks` is the sieve index of some packed entry, since the
+entries inject into the set positions and the counts agree. -/
 theorem exists_entry_of_testBit {qs w lit cnt chunks : ℕ}
     (h : bitCheckLoopK qs w lit 1 0 cnt % 2 = 1) (hpop : popcLoopK lit 0 0 chunks = cnt)
     (hlt : ∀ i, i < cnt → index (entryK qs w i) < 64 * chunks)
