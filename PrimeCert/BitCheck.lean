@@ -103,16 +103,14 @@ public theorem entryK_prime (hsieve : IsSieve M lit)
     (Nat.testBit_iff_shiftRight_mod_two.2 hset)
   rwa [hvalue] at hprime
 
-/-- A strictly increasing map is injective below the bound. -/
-public theorem eq_of_mono {f : ℕ → ℕ} {n : ℕ} (hmono : ∀ i j, i < j → j < n → f i < f j)
-    {a b : ℕ} (ha : a < n) (hb : b < n) (hab : f a = f b) : a = b :=
-  have h : StrictMonoOn f (Set.Iio n) := fun i _ j hj hij ↦ hmono i j hij hj
-  h.injOn ha hb hab
+/-- The sieve indices of the entries that passed increase strictly below the count. -/
+public theorem strictMonoOn_index_entryK (h : bitCheckLoopK qs w lit 1 0 cnt % 2 = 1) :
+    StrictMonoOn (fun k ↦ index (entryK qs w k)) (Set.Iio cnt) :=
+  fun a _ b hb hab ↦ (bitCheckLoopK_spec cnt h).2.1 a b hab hb
 
 /-- The entries that passed are distinct: their sieve indices rise. -/
 public theorem entryK_injOn (h : bitCheckLoopK qs w lit 1 0 cnt % 2 = 1) (hi : i < cnt)
-    (hj : j < cnt) (heq : entryK qs w i = entryK qs w j) : i = j := by
-  obtain ⟨-, hmono, -⟩ := bitCheckLoopK_spec cnt h
-  exact eq_of_mono hmono hi hj (congrArg index heq)
+    (hj : j < cnt) (heq : entryK qs w i = entryK qs w j) : i = j :=
+  (strictMonoOn_index_entryK h).injOn hi hj (congrArg index heq)
 
 end PrimeCert

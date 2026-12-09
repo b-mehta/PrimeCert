@@ -56,7 +56,7 @@ theorem exists_entry_of_testBit {qs w lit cnt chunks : ℕ}
     (hlt : ∀ i, i < cnt → index (entryK qs w i) < 64 * chunks)
     {t : ℕ} (ht : lit.testBit t) (htlt : t < 64 * chunks) :
     ∃ i < cnt, index (entryK qs w i) = t := by
-  obtain ⟨htests, hmono, -⟩ := bitCheckLoopK_spec cnt h
+  obtain ⟨htests, -, -⟩ := bitCheckLoopK_spec cnt h
   have hcard : ({i ∈ Finset.range (64 * chunks) | lit.testBit i}).card = cnt := by
     rw [← bitSum_eq_card, ← Nat.zero_add (bitSum lit (64 * chunks)), ← popcLoopK_eq_bitSum, hpop]
   have hsub : (Finset.range cnt).image (fun i ↦ index (entryK qs w i))
@@ -68,7 +68,8 @@ theorem exists_entry_of_testBit {qs w lit cnt chunks : ℕ}
     exact ⟨hlt i hi, Nat.testBit_iff_shiftRight_mod_two.2 (htests i hi).2.2⟩
   have himg : ((Finset.range cnt).image (fun i ↦ index (entryK qs w i))).card = cnt := by
     rw [Finset.card_image_of_injOn, Finset.card_range]
-    exact fun a ha b hb hab ↦ eq_of_mono hmono (by simpa using ha) (by simpa using hb) hab
+    exact fun a ha b hb hab ↦
+      (strictMonoOn_index_entryK h).injOn (by simpa using ha) (by simpa using hb) hab
   have hmem : t ∈ (Finset.range cnt).image (fun i ↦ index (entryK qs w i)) := by
     rw [Finset.eq_of_subset_of_card_le hsub (by lia)]
     exact Finset.mem_filter.2 ⟨Finset.mem_range.2 htlt, ht⟩
