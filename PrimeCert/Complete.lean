@@ -18,7 +18,7 @@ number of entries, so the map is onto: every prime from 5 to the cutoff sits in 
 
 namespace PrimeCert
 
-open Sieve (IsSieve value index value_index)
+open Sieve
 
 /-- The blockwise count is the count of set positions. -/
 public theorem popcLoopK_eq_bitSum (b acc fuel : ℕ) :
