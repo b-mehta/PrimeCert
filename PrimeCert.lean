@@ -18,4 +18,3 @@ public import PrimeCert.PopCount
 public import PrimeCert.PowMod
 public import PrimeCert.PredMod
 public import PrimeCert.SmallPrimes
-public import PrimeCert.Wieferich
