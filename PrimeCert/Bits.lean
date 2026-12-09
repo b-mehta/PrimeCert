@@ -66,8 +66,7 @@ public theorem bitCheckLoopK_add (qs w lit st start a b : Nat) :
 public theorem bitCheckLoopK_chain (L qs w lit st st' start len rest : Nat)
     (hP : L = bitCheckLoopK qs w lit st start (len.add rest))
     (h : (bitCheckLoopK qs w lit st start len).beq st') :
-    L = bitCheckLoopK qs w lit st' (start.add len) rest := by
-  grind [bitCheckLoopK_add, Nat.beq_eq]
+    L = bitCheckLoopK qs w lit st' (start.add len) rest := by grind [bitCheckLoopK_add, Nat.beq_eq]
 
 /-! ### Compiled twins
 
