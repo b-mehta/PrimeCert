@@ -9,6 +9,7 @@ public import PrimeCert.Bits
 public import PrimeCert.SieveCorrect
 
 import PrimeCert.ForLean
+import PrimeCert.ForMathlib
 import Mathlib.Data.Nat.Bitwise
 
 /-!
@@ -108,7 +109,7 @@ public theorem value_index_entryK (h : bitCheckLoopK qs w lit 1 0 cnt % 2 = 1) (
     value (index (entryK qs w i)) = entryK qs w i := by
   obtain ⟨htests, -, -⟩ := bitCheckLoopK_spec cnt h
   obtain ⟨hmod, -, -⟩ := htests i hi
-  exact value_index (by lia)
+  exact value_index (Nat.coprime_six_iff.2 (by lia))
 
 /-- An entry that passed its tests and sits inside the sieve's range is a prime. -/
 public theorem entryK_prime (hsieve : IsSieve M lit)
