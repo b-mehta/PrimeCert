@@ -6,6 +6,7 @@ Authors: Bhavik Mehta
 module
 
 public import PrimeCert.Bits
+
 import Mathlib.Data.Nat.Bitwise
 
 /-!
@@ -77,12 +78,12 @@ public theorem entryK_lor_shiftLeft_of_zero (hqs : entryK qs w i = 0) (hv : val 
     entryK (qs ||| val <<< (w * i)) w i = val := by
   rw [entryK_lor, hqs, entryK_shiftLeft_self hv, Nat.zero_or]
 
-/-- Shifting a table down by whole entries renumbers them. -/
-public theorem entryK_shiftRight : entryK (qs / 2 ^ (w * n)) w j = entryK qs w (n + j) := by
+/-- Dividing a table by `2 ^ (w * n)` renumbers its entries, dropping the lowest `n`. -/
+public theorem entryK_div_two_pow : entryK (qs / 2 ^ (w * n)) w j = entryK qs w (n + j) := by
   grind [entryK_eq_div_mod, Nat.div_div_eq_div_mul, Nat.pow_add, Nat.mul_add]
 
-/-- A table built one entry per step from an empty table at `start`: the entries it covers read back
-the values written, and the entries outside stay clear. -/
+/-- A table built one entry per step from an empty table at `start`, where `fuel` counts the
+entries written: the entries it covers read back the values written, and the rest stay clear. -/
 public theorem entryK_of_lor_chain {start : ℕ} {F t : ℕ → ℕ} (h0 : t 0 = 0)
     (hsucc : ∀ f, t (f + 1) = t f ||| F (start + f) <<< (w * (start + f))) (fuel : ℕ)
     (hval : ∀ j, start ≤ j → j < start + fuel → F j < 2 ^ w) :
