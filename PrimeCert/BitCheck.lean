@@ -7,12 +7,12 @@ module
 
 public import PrimeCert.Bits
 public import PrimeCert.SieveCorrect
+public import Mathlib.Order.Interval.Set.Defs
+public import Mathlib.Order.Monotone.Basic
 
 import PrimeCert.ForLean
 import PrimeCert.ForMathlib
 import Mathlib.Data.Nat.Bitwise
-import Mathlib.Order.Interval.Set.Defs
-import Mathlib.Order.Monotone.Basic
 
 /-!
 # What surviving the bit checks says about the packed entries
