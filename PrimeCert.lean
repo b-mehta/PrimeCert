@@ -1,5 +1,7 @@
 module
 
+public import PrimeCert.BitCheck
+public import PrimeCert.Entry
 public import PrimeCert.ForLean
 public import PrimeCert.ForMathlib
 public import PrimeCert.ForallB
@@ -8,6 +10,7 @@ public import PrimeCert.Meta.Pocklington3
 public import PrimeCert.Meta.PowMod
 public import PrimeCert.Meta.PrimeCert
 public import PrimeCert.Meta.SmallPrime
+public import PrimeCert.Ones
 public import PrimeCert.Pocklington
 public import PrimeCert.Pocklington3
 public import PrimeCert.PopCount
