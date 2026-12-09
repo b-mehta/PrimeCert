@@ -29,17 +29,17 @@ variable {qs w lit st i j cnt M : ℕ}
 public theorem bool_rec_beq_eq {α : Sort*} {a b : ℕ} {x y : α} :
     (a.beq b).rec x y = if a = b then y else x := by
   cases h : a.beq b
-  · rw [if_neg (Nat.ne_of_beq_eq_false h)]
-  · rw [if_pos (Nat.eq_of_beq_eq_true h)]
+  · rw [ite_eq_right (Nat.ne_of_beq_eq_false h)]
+  · rw [ite_eq_left (Nat.eq_of_beq_eq_true h)]
 
 /-- An order test of naturals scrutinised by `Bool.rec`, in `if` form. -/
 public theorem bool_rec_ble_eq {α : Sort*} {a b : ℕ} {x y : α} :
     (a.ble b).rec x y = if a ≤ b then y else x := by
   cases h : a.ble b
-  · refine (if_neg fun hle ↦ ?_).symm
+  · refine (ite_eq_right fun hle ↦ ?_).symm
     rw [Nat.ble_eq_true_of_le hle] at h
     exact Bool.noConfusion h
-  · rw [if_pos (Nat.le_of_ble_eq_true h)]
+  · rw [ite_eq_left (Nat.le_of_ble_eq_true h)]
 
 /-- One test in arithmetic form: the state becomes twice the sieve index plus the flag. -/
 lemma bitCheckStepK_eq :
