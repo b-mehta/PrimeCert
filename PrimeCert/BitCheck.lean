@@ -11,6 +11,8 @@ public import PrimeCert.SieveCorrect
 import PrimeCert.ForLean
 import PrimeCert.ForMathlib
 import Mathlib.Data.Nat.Bitwise
+import Mathlib.Order.Interval.Set.Defs
+import Mathlib.Order.Monotone.Basic
 
 /-!
 # What surviving the bit checks says about the packed entries
@@ -124,11 +126,8 @@ public theorem entryK_prime (hsieve : IsSieve M lit)
 
 /-- A strictly increasing map is injective below the bound. -/
 public theorem eq_of_mono {f : ℕ → ℕ} {n : ℕ} (hmono : ∀ i j, i < j → j < n → f i < f j)
-    {a b : ℕ} (ha : a < n) (hb : b < n) (hab : f a = f b) : a = b := by
-  rcases Nat.lt_trichotomy a b with h | h | h
-  · exact absurd hab (Nat.ne_of_lt (hmono a b h hb))
-  · exact h
-  · exact absurd hab.symm (Nat.ne_of_lt (hmono b a h ha))
+    {a b : ℕ} (ha : a < n) (hb : b < n) (hab : f a = f b) : a = b :=
+  (fun i _ j hj hij ↦ hmono i j hij hj : StrictMonoOn f (Set.Iio n)).injOn ha hb hab
 
 /-- The entries that passed are distinct: their sieve indices rise. -/
 public theorem entryK_injOn (h : bitCheckLoopK qs w lit 1 0 cnt % 2 = 1) (hi : i < cnt)
