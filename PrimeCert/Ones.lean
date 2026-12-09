@@ -10,7 +10,6 @@ public import PrimeCert.PopCount
 import PrimeCert.Entry
 import PrimeCert.ForLean
 import PrimeCert.ForMathlib
-import Mathlib.Data.Nat.Bitwise
 
 /-!
 # The running counts of set bits
