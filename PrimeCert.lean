@@ -1,5 +1,6 @@
 module
 
+public import PrimeCert.BitCheck
 public import PrimeCert.Entry
 public import PrimeCert.ForLean
 public import PrimeCert.ForMathlib
