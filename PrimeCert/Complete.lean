@@ -8,6 +8,7 @@ module
 public import PrimeCert.BitCheck
 public import PrimeCert.Ones
 
+import PrimeCert.ForLean
 import PrimeCert.ForMathlib
 
 /-!

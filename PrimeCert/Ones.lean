@@ -23,11 +23,6 @@ namespace PrimeCert
 
 variable {lam ones w cnt i p : ℕ}
 
-/-- Masking a window and shifting it down reads the window in place. -/
-lemma land_shiftLeft_shiftRight {v m s : ℕ} : (v &&& (m <<< s)) >>> s = (v >>> s) &&& m := by
-  refine Nat.eq_of_testBit_eq fun i ↦ ?_
-  simp [Nat.testBit_shiftRight, Nat.testBit_and, Nat.testBit_shiftLeft]
-
 /-- The set bits of one 64-position chunk. -/
 public theorem popc64K_chunk :
     popc64K ((lam >>> (64 * i)) &&& ((1 <<< 64) - 1)) = bitSum (lam / 2 ^ (64 * i)) 64 := by
