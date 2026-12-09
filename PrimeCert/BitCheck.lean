@@ -24,7 +24,7 @@ pairwise distinct (`entryK_injOn`).
 
 namespace PrimeCert
 
-open Sieve (IsSieve value index value_index)
+open Sieve
 
 variable {qs w lit st i j cnt M : ℕ}
 
