@@ -8,7 +8,6 @@ module
 public import PrimeCert.BitCheck
 public import PrimeCert.Ones
 
-import PrimeCert.ForLean
 import PrimeCert.ForMathlib
 
 /-!
@@ -66,7 +65,7 @@ theorem exists_entry_of_testBit {qs w lit cnt chunks : ℕ}
     simp only [Finset.mem_image, Finset.mem_range] at hx
     obtain ⟨i, hi, rfl⟩ := hx
     simp only [Finset.mem_filter, Finset.mem_range]
-    exact ⟨hlt i hi, testBit_iff_shiftRight_mod_two.2 (htests i hi).2.2⟩
+    exact ⟨hlt i hi, Nat.testBit_iff_shiftRight_mod_two.2 (htests i hi).2.2⟩
   have himg : ((Finset.range cnt).image (fun i ↦ index (entryK qs w i))).card = cnt := by
     rw [Finset.card_image_of_injOn, Finset.card_range]
     exact fun a ha b hb hab ↦ eq_of_mono hmono (by simpa using ha) (by simpa using hb) hab

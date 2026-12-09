@@ -9,6 +9,7 @@ public import PrimeCert.PopCount
 
 import PrimeCert.Entry
 import PrimeCert.ForLean
+import PrimeCert.ForMathlib
 import Mathlib.Data.Nat.Bitwise
 
 /-!
@@ -71,11 +72,11 @@ public theorem onesBelowK_eq
     onesBelowK lam ones w p = bitSum lam p := by
   have hentry : ((ones &&& ((2 ^ w - 1) <<< (w * (p / 64)))) >>> (w * (p / 64)))
       = entryK ones w (p / 64) := by
-    rw [land_shiftLeft_shiftRight, entryK]
+    rw [Nat.land_shiftLeft_shiftRight, entryK]
     simp [Nat.one_shiftLeft]
   have hpart : popc64K ((lam &&& ((2 ^ (p % 64) - 1) <<< ((p / 64) * 64))) >>> ((p / 64) * 64))
       = bitSum (lam / 2 ^ (64 * (p / 64))) (p % 64) := by
-    rw [land_shiftLeft_shiftRight, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow,
+    rw [Nat.land_shiftLeft_shiftRight, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow,
       Nat.mul_comm (p / 64) 64, popc64K_eq_bitSum,
       bitSum_of_lt (Nat.mod_lt _ (Nat.two_pow_pos _)) (by lia), bitSum_mod]
   rw [onesBelowK]

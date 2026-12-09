@@ -37,7 +37,7 @@ lemma bitCheckStepK_eq :
           ((lit >>> index (entryK qs w i)) % 2) := by
   simp only [bitCheckStepK, index, Nat.land_eq, Nat.shiftRight_eq', Nat.shiftLeft_eq', Nat.sub_eq,
     Nat.add_eq, Nat.mul_eq, Nat.div_eq_div, Nat.mod_eq_mod, Nat.shiftLeft_eq, Nat.pow_one,
-    Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, bool_rec_beq_eq, bool_rec_ble_eq,
+    Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, Nat.bool_rec_beq_eq, Nat.bool_rec_ble_eq,
     Nat.succ_eq_add_one]
   rfl
 
@@ -100,7 +100,7 @@ public theorem entryK_prime (hsieve : IsSieve M lit)
   obtain ⟨-, hpos, hset⟩ := htests i hi
   have hvalue := value_index_entryK h hi
   have hprime := (hsieve _ (by lia) (by rw [hvalue]; exact hbound)).1
-    (testBit_iff_shiftRight_mod_two.2 hset)
+    (Nat.testBit_iff_shiftRight_mod_two.2 hset)
   rwa [hvalue] at hprime
 
 /-- A strictly increasing map is injective below the bound. -/
