@@ -14,7 +14,7 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "0c200c9b54fe785fbaeea52be8f47c60245788bc"
+rev = "7170c5959a4cb3b082b989384d39eb11aabb2708"
 
 [[lean_lib]]
 name = "PrimeCert"
