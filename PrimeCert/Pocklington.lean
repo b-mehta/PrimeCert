@@ -96,11 +96,10 @@ public theorem pocklington_certifyK (N root F₁ : ℕ)
     (h2n : Nat.ble 2 N)
     (hf₁ : (N.pred.mod F₁).beq 0)
     (hf₁' : N.blt (F₁.mul F₁)) : N.Prime := by
-  have h2 : 2 ≤ N := Nat.le_of_ble_eq_true h2n
   simp_all only [powModK_eq, Nat.beq_eq, Nat.ble_eq, Nat.mod_eq_mod,
     ← Nat.dvd_iff_mod_eq_zero, Nat.mul_eq, Nat.blt_eq, ← Nat.sqrt_lt]
-  rw [← Nat.one_mod_eq_one.mpr (show N ≠ 1 by lia)] at psp
-  exact pocklington_certify N F₁ h2 hf₁ hf₁' root psp primitive
+  rw [← Nat.one_mod_eq_one.mpr (show N ≠ 1 by omega)] at psp
+  exact pocklington_certify N F₁ h2n hf₁ hf₁' root psp primitive
 
 @[simp] theorem PocklingtonPred.zero {N root : ℕ} :
     PocklingtonPred N root 0 := by
