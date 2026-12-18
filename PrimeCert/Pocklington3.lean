@@ -245,7 +245,7 @@ public theorem pocklington3_certK (N root m e : ℕ) (F' : List PrimePow)
     refine mul_ne_zero (List.prod_ne_zero ?_) (pow_ne_zero _ <| by decide)
     rw [List.mem_map, not_exists]
     exact fun pp h ↦ absurd (h.2) <| pow_ne_zero _ pp.pf.ne_zero
-  have hf₂ : 2 ≤ F := by lia
+  have hf₂ : 2 ≤ F := by obtain ⟨k, hk⟩ := even_F; lia
   have hn₁ : N ≠ 1 := by
     rintro rfl
     rw [add_eq_right, mul_eq_zero] at R_def
