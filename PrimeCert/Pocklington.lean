@@ -98,7 +98,7 @@ public theorem pocklington_certifyK (N root F₁ : ℕ)
     (hf₁' : N.blt (F₁.mul F₁)) : N.Prime := by
   simp_all only [powModK_eq, Nat.beq_eq, Nat.ble_eq, Nat.mod_eq_mod,
     ← Nat.dvd_iff_mod_eq_zero, Nat.mul_eq, Nat.blt_eq, ← Nat.sqrt_lt]
-  rw [← Nat.one_mod_eq_one.mpr (show N ≠ 1 by lia)] at psp
+  rw [← Nat.one_mod_eq_one.mpr (show N ≠ 1 by omega)] at psp
   exact pocklington_certify N F₁ h2n hf₁ hf₁' root psp primitive
 
 @[simp] theorem PocklingtonPred.zero {N root : ℕ} :
